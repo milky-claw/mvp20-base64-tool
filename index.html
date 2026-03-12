@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Base64 Encoder/Decoder</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #1a1a2e; color: #eee; min-height: 100vh; padding: 2rem; }
+    .container { max-width: 900px; margin: 0 auto; }
+    h1 { text-align: center; margin-bottom: 2rem; color: #ff6b6b; }
+    .panel { background: #16213e; border-radius: 12px; padding: 1.5rem; margin-bottom: 1.5rem; }
+    .panel h2 { margin-bottom: 1rem; color: #ff6b6b; font-size: 1.1rem; }
+    textarea { width: 100%; min-height: 150px; padding: 1rem; border: 1px solid #333; border-radius: 8px; background: #1a1a2e; color: #fff; font-family: monospace; font-size: 0.9rem; resize: vertical; }
+    textarea:focus { outline: 2px solid #ff6b6b; border-color: transparent; }
+    .actions { display: flex; gap: 1rem; margin-top: 1rem; flex-wrap: wrap; }
+    button { padding: 0.7rem 1.5rem; border: none; border-radius: 8px; font-size: 1rem; cursor: pointer; transition: transform 0.2s; }
+    button:hover { transform: scale(1.05); }
+    .btn-encode { background: #ff6b6b; color: #fff; }
+    .btn-decode { background: #4ecdc4; color: #1a1a2e; }
+    .btn-copy { background: #ffe66d; color: #1a1a2e; }
+    .btn-clear { background: #666; color: #fff; }
+    .btn-file { background: #a855f7; color: #fff; }
+    .file-input { display: none; }
+    .status { margin-top: 0.5rem; font-size: 0.85rem; color: #888; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🔐 Base64 Encoder/Decoder</h1>
+    <div class="panel">
+      <h2>Text Input</h2>
+      <textarea id="input" placeholder="Enter text or paste Base64 string here..."></textarea>
+      <div class="actions">
+        <button class="btn-encode" onclick="encode()">Encode →</button>
+        <button class="btn-decode" onclick="decode()">← Decode</button>
+        <button class="btn-copy" onclick="copyInput()">Copy Input</button>
+        <button class="btn-clear" onclick="clearAll()">Clear</button>
+      </div>
+      <div class="status" id="inputStatus"></div>
+    </div>
+    <div class="panel">
+      <h2>Base64 Output</h2>
+      <textarea id="output" placeholder="Result will appear here..."></textarea>
+      <div class="actions">
+        <label class="btn-file">
+          📁 Load Image/File
+          <input type="file" class="file-input" id="fileInput" onchange="handleFile()">
+        </label>
+        <button class="btn-copy" onclick="copyOutput()">Copy Output</button>
+      </div>
+      <div class="status" id="outputStatus"></div>
+    </div>
+  </div>
+  <script>
+    const inputEl = document.getElementById('input');
+    const outputEl = document.getElementById('output');
+    
+    function encode() {
+      try {
+        const text = inputEl.value;
+        const encoded = btoa(unescape(encodeURIComponent(text)));
+        outputEl.value = encoded;
+        showStatus('inputStatus', 'Encoded successfully!');
+        showStatus('outputStatus', `Length: ${encoded.length} chars`);
+      } catch (e) {
+        showStatus('inputStatus', 'Error: ' + e.message);
+      }
+    }
+    
+    function decode() {
+      try {
+        const encoded = outputEl.value || inputEl.value;
+        const decoded = decodeURIComponent(escape(atob(encoded)));
+        inputEl.value = decoded;
+        showStatus('outputStatus', 'Decoded successfully!');
+        showStatus('inputStatus', `Length: ${decoded.length} chars`);
+      } catch (e) {
+        showStatus('outputStatus', 'Error: Invalid Base64 string');
+      }
+    }
+    
+    function handleFile() {
+      const file = document.getElementById('fileInput').files[0];
+      if (!file) return;
+      
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const base64 = e.target.result.split(',')[1];
+        outputEl.value = base64;
+        showStatus('outputStatus', `File: ${file.name} (${(file.size/1024).toFixed(1)} KB) -> Base64: ${base64.length} chars`);
+      };
+      reader.readAsDataURL(file);
+    }
+    
+    function copyInput() {
+      navigator.clipboard.writeText(inputEl.value);
+      showStatus('inputStatus', 'Copied!');
+    }
+    
+    function copyOutput() {
+      navigator.clipboard.writeText(outputEl.value);
+      showStatus('outputStatus', 'Copied!');
+    }
+    
+    function clearAll() {
+      inputEl.value = '';
+      outputEl.value = '';
+      document.getElementById('inputStatus').textContent = '';
+      document.getElementById('outputStatus').textContent = '';
+    }
+    
+    function showStatus(id, msg) {
+      document.getElementById(id).textContent = msg;
+      setTimeout(() => document.getElementById(id).textContent = '', 3000);
+    }
+  </script>
+</body>
+</html>
